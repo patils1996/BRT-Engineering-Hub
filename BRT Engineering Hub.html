@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRT Engineering Hub</title>
+<meta name="theme-color" content="#003087">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BRT Hub">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, operational, a control-room launcher for one engineer's daily tools
+   IDEA: the forecourt — each app is a dispenser bay under one BPCL canopy
+   PICTURE: the canopy band across the top; the bays (app tiles) are the working thing
+   COLOUR and TYPE: BPCL navy #003087 dominant, white support, gold #FFC000 accent; Inter
+   LAYOUT: canopy band with title + search, then a 3/2/1-column grid of bays, tools row below */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f6fb,#0a1124);--card:light-dark(#ffffff,#121c38);--ink:light-dark(#0d1530,#e9eefc);
+ --mute:light-dark(#5a6684,#9aa7c8);--line:light-dark(#dfe4ef,#24305a);--navy:#003087;--navy2:#0B3D6E;
+ --gold:#FFC000;--gold2:#F5A800;--ok:light-dark(#0a7d48,#4fd39a);--warn:light-dark(#9a5b00,#ffcf5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.canopy{background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;position:relative;overflow:hidden}
+.canopy .in{max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 64px;position:relative;z-index:1}
+.canopy svg.deco{position:absolute;inset:auto 0 0 0;width:100%;height:56px;display:block}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px;opacity:.9}
+.brand i{width:34px;height:34px;border-radius:9px;background:var(--gold);display:grid;place-items:center;color:var(--navy);font-style:normal;font-weight:800;font-size:15px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:18px 0 6px;text-wrap:balance;font-weight:800;letter-spacing:-.02em}
+.sub{margin:0;max-width:60ch;color:#c9d5f2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.search{flex:1 1 280px;position:relative}
+.search input{width:100%;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:16px Inter,sans-serif;padding:0 44px 0 44px}
+.search input::placeholder{color:#b9c6e6}
+.search svg{position:absolute;left:14px;top:14px}
+.search kbd{position:absolute;right:12px;top:13px;font:12px Inter;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:1px 7px;color:#dce4f7}
+.btn{height:44px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,.open:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.gold{background:var(--gold);border-color:var(--gold2);color:#1b1400}
+.btn.ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+.btn.sm{height:36px;padding:0 12px;font-size:13px}
+main{max-width:1240px;margin:-28px auto 0;padding:0 max(5vw,16px) 48px;position:relative;z-index:2}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.canopy .in{padding-bottom:56px}}
+.bay{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 0 rgba(0,0,0,.02),0 10px 30px -18px rgba(0,30,90,.35);transition:transform .18s ease,box-shadow .18s ease;position:relative}
+.bay:hover{transform:translateY(-2px);box-shadow:0 18px 40px -20px rgba(0,30,90,.45)}
+.top{display:flex;gap:14px;align-items:flex-start}
+.ico{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--navy);color:var(--gold)}
+.num{position:absolute;top:16px;right:18px;font-size:13px;color:var(--mute);font-weight:600}
+.bay h2{font-size:19px;line-height:1.2;margin:2px 0 3px;font-weight:700;padding-right:26px}
+.bay p{margin:0;color:var(--mute);font-size:14.5px}
+.url{font-size:13px;color:var(--mute);overflow-wrap:anywhere;border-top:1px dashed var(--line);padding-top:10px}
+.url b{color:var(--ok);font-weight:600}.url b.no{color:var(--warn)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.open{flex:1 1 auto;height:44px;border-radius:11px;background:var(--navy);color:#fff;font:600 14px Inter;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.open:hover{background:#00267a}
+:root[data-theme=dark] .open,.open{border:1px solid transparent}
+.meta{font-size:12.5px;color:var(--mute)}
+.empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:18px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;align-items:center}
+.tools .note{font-size:13px;color:var(--mute);flex:1 1 260px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:0;width:min(560px,94vw)}
+dialog::backdrop{background:rgba(5,12,35,.55)}
+.dlg{padding:22px;display:grid;gap:14px}
+.dlg h3{margin:0;font-size:20px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600}
+input.f,textarea.f{font:16px Inter,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea.f{min-height:180px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#0d1530;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){.bay,.toast{transition:none}.bay:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="canopy">
+ <div class="in">
+  <div class="brand"><i>B</i> Belgaum Retail Territory · Engineering</div>
+  <h1>All your territory apps, one canopy</h1>
+  <p class="sub">Open any territory tool from here. Install as an app for one-tap access.</p>
+  <div class="bar">
+   <div class="search">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dce4f7" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off">
+    <kbd>/</kbd>
+   </div>
+   <button class="btn gold" id="instBtn" type="button" hidden>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    Install app
+   </button>
+   <button class="btn ghost" id="addBtn" type="button">+ Add app</button>
+  </div>
+ </div>
+ <svg class="deco" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true">
+  <rect x="0" y="0" width="1200" height="10" fill="#FFC000"/>
+  <rect x="0" y="10" width="1200" height="4" fill="#F5A800"/>
+  <path d="M0 56V30Q600 14 1200 30V56Z" fill="var(--bg)"/>
+ </svg>
+</header>
+
+<main>
+ <section class="grid" id="grid" aria-live="polite"></section>
+ <div class="tools">
+  <span class="note">Tip: press 1–9 to open an app, / to search. Anyone can add an app; password is required to edit or remove.</span>
+  <button class="btn sm" id="expBtn" type="button">Backup links</button>
+  <button class="btn sm" id="impBtn" type="button">Restore links</button>
+  <button class="btn sm" id="rstBtn" type="button">Reset to defaults</button>
+ </div>
+</main>
+
+<dialog id="ed"><form class="dlg" id="edForm">
+ <h3 id="edTitle">Edit app</h3>
+ <label>App name<input class="f" id="fName" required maxlength="60"></label>
+ <label>Short description<input class="f" id="fDesc" maxlength="140"></label>
+ <label>Link (https://…)<input class="f" id="fUrl" type="url" placeholder="https://patils1996.github.io/…"></label>
+ <label id="edPwWrap" hidden>Admin password<input class="f" id="fPw" type="password" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Enter password to save or remove"></label>
+ <p class="meta" id="edErr" style="margin:0;color:var(--warn);font-weight:600" hidden></p>
+ <div class="row">
+  <button class="btn" type="button" id="fDel" style="margin-right:auto">Remove</button>
+  <button class="btn" type="button" id="fCancel">Cancel</button>
+  <button class="btn gold" type="submit" id="fSave">Save</button>
+ </div>
+</form></dialog>
+
+<dialog id="io"><div class="dlg">
+ <h3 id="ioTitle">Backup links</h3>
+ <p class="meta" id="ioHelp" style="margin:0"></p>
+ <textarea class="f" id="ioText" spellcheck="false"></textarea>
+ <label id="ioPwWrap" hidden>Admin password<input class="f" id="ioPw" type="password" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Enter password to restore"></label>
+ <p class="meta" id="ioErr" style="margin:0;color:var(--warn);font-weight:600" hidden></p>
+ <div class="row">
+  <button class="btn" type="button" id="ioCancel">Close</button>
+  <button class="btn gold" type="button" id="ioGo">Copy</button>
+ </div>
+</div></dialog>
+
+<dialog id="pw"><form class="dlg" id="pwForm">
+ <h3>Reset to defaults</h3>
+ <p class="meta" id="pwMsg" style="margin:0">Enter admin password to reset all links to defaults.</p>
+ <label>Admin password<input class="f" id="pwIn" type="password" inputmode="numeric" autocomplete="off" required maxlength="20" placeholder="Enter password"></label>
+ <p class="meta" id="pwErr" style="margin:0;color:var(--warn);font-weight:600" hidden></p>
+ <div class="row">
+  <button class="btn" type="button" id="pwCancel">Cancel</button>
+  <button class="btn gold" type="submit" id="pwGo">Reset</button>
+ </div>
+</form></dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const ICONS={
+ gauge:'<path d="M4 15a8 8 0 1 1 16 0"/><path d="m12 15 4-5"/><circle cx="12" cy="15" r="1.4"/>',
+ plug:'<path d="M9 3v5M15 3v5"/><path d="M7 8h10v3a5 5 0 0 1-10 0z"/><path d="M12 16v5"/>',
+ build:'<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/>',
+ boq:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+ hose:'<path d="M6 3h6v6H6z"/><path d="M9 9v4a4 4 0 0 0 4 4h3"/><path d="M16 14l4 3-4 3z"/>',
+ pin:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+ app:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'
+};
+const DEFAULTS=[
+ {id:'auto',name:'Automation Dashboard',icon:'gauge',desc:'Southern Region automation uptime, MIS, day monitoring and tank stock.',url:'https://patils1996.github.io/neohos/'},
+ {id:'evcs',name:'EVCS Dashboard',icon:'plug',desc:'EV charger uptime — live status vs natural state across sales areas.',url:'https://patils1996.github.io/bpcl-evcs-monitor/'},
+ {id:'nro',name:'NRO Tracker',icon:'build',desc:'NRO site progress, Gantt, drawings, PMC visits and MoMs.',url:'https://pro-bhupesh.github.io/NRO_Tracker/'},
+ {id:'boq',name:'BOQ Maker',icon:'boq',desc:'SOR-referenced Bills of Quantities in BPCL RA bill format.',url:'https://patils1996.github.io/BRT-Engineering-Hub/NRO_BOQ_Maker.html'},
+ {id:'hhms',name:'HHMS',icon:'hose',desc:'Hose & nozzle replacement tracker for retail outlets.',url:'https://pro-bhupesh.github.io/BPCL_HHMS/'},
+ {id:'loc',name:'Dealer Locator',icon:'pin',desc:'Belgaum Territory outlet locator with SO-coloured map markers.',url:'https://patils1996.github.io/BPCL_BGM_RO/index.html'}
+];
+const API_URL='https://script.google.com/macros/s/AKfycbzkiej8Htuavg_Af1ObNR8HcSzIF7ohGwDHnSm8FLniEY4gFaukfiLDPjIPr-YUlzkl/exec';
+const KEY='brt-hub-v3';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const okUrl=u=>/^https?:\/\/\S+$/i.test(u||'');
+
+let opened={},remoteApps=null;
+const computeApps=()=>Array.isArray(remoteApps)?clone(remoteApps):clone(DEFAULTS);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({opened,remoteApps}))}catch(e){}};
+
+try{
+ const s=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(s&&typeof s==='object'&&!Array.isArray(s)){
+  opened=s.opened&&typeof s.opened==='object'?s.opened:{};
+  if(Array.isArray(s.remoteApps))remoteApps=s.remoteApps;
+ }
+}catch(e){}
+
+let apps=computeApps(),lastSync=0;
+async function apiCall(payload){
+ const res=await fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+ const data=await res.json();
+ if(!data||!data.ok||!Array.isArray(data.apps))throw new Error((data&&data.error)||'Sync failed');
+ remoteApps=data.apps;apps=computeApps();lastSync=Date.now();save();render();
+}
+async function syncFromRemote(force=false){
+ if(!force&&Date.now()-lastSync<15000)return;
+ lastSync=Date.now();
+ try{
+  const res=await fetch(API_URL,{cache:'no-store',redirect:'follow'});
+  const data=await res.json();
+  if(data&&data.ok&&Array.isArray(data.apps)){
+   remoteApps=data.apps;apps=computeApps();save();render();
+  }
+ }catch(e){}
+}
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)};
+const ago=ts=>{if(!ts)return'';const m=Math.round((Date.now()-ts)/60000);if(m<1)return'Opened just now';if(m<60)return`Opened ${m} min ago`;const h=Math.round(m/60);if(h<24)return`Opened ${h} h ago`;return`Opened ${Math.round(h/24)} d ago`};
+
+function render(){
+ const q=$('#q').value.trim().toLowerCase();
+ const list=apps.map((a,i)=>({a,i})).filter(({a})=>!q||(a.name+' '+a.desc+' '+a.url).toLowerCase().includes(q));
+ $('#grid').innerHTML=list.length?list.map(({a,i})=>{
+  const has=okUrl(a.url);
+  return `<article class="bay">
+   <span class="num">${i<9?i+1:''}</span>
+   <div class="top"><div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[a.icon]||ICONS.app}</svg></div>
+   <div><h2>${esc(a.name)}</h2><p>${esc(a.desc)}</p></div></div>
+   <div class="url">${has?`<b>● Live link</b> · ${esc(a.url.replace(/^https?:\/\//,''))}`:`<b class="no">● Link not set</b> · add it once with Edit`}</div>
+   <div class="acts">
+    ${has?`<a class="open" href="${esc(a.url)}" target="_blank" rel="noopener" data-open="${i}">Open app <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`
+        :`<button class="btn gold" style="flex:1" type="button" data-edit="${i}">Add link</button>`}
+    ${has?`<button class="btn sm" type="button" data-copy="${i}" style="height:44px">Copy link</button>`:''}
+    <button class="btn sm" type="button" data-edit="${i}" style="height:44px" aria-label="Edit ${esc(a.name)}">Edit</button>
+   </div>
+   ${opened[a.id]?`<span class="meta">${ago(opened[a.id])}</span>`:''}
+  </article>`}).join(''):`<div class="empty">No app matches “${esc(q)}”.</div>`;
+}
+
+let editing=-1;
+$('#ed').addEventListener('close',()=>{$('#fPw').value='';$('#edErr').hidden=true});
+$('#io').addEventListener('close',()=>{$('#ioPw').value='';$('#ioErr').hidden=true});
+$('#pw').addEventListener('close',()=>{$('#pwIn').value='';$('#pwErr').hidden=true});
+
+function openEditor(i){
+ editing=i;
+ const edit=i>=0;
+ const a=edit?apps[i]:{name:'',desc:'',url:''};
+ $('#edTitle').textContent=edit?'Edit '+a.name:'Add a new app';
+ $('#fName').value=a.name;$('#fDesc').value=a.desc;$('#fUrl').value=a.url;
+ $('#fPw').value='';$('#fPw').required=edit;$('#edPwWrap').hidden=!edit;
+ $('#edErr').hidden=true;
+ $('#fDel').hidden=!edit;
+ $('#ed').showModal();
+ (edit?$('#fUrl'):$('#fName')).focus();
+}
+function setEdBusy(b){$('#fSave').disabled=b;$('#fDel').disabled=b;$('#fSave').textContent=b?'Saving…':'Save'}
+$('#fPw').addEventListener('input',()=>{$('#edErr').hidden=true});
+$('#edForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const url=$('#fUrl').value.trim();
+ if(url&&!okUrl(url)){$('#edErr').textContent='Link must start with https://';$('#edErr').hidden=false;return}
+ const pw=$('#fPw').value;
+ if(editing>=0&&!pw){$('#edErr').textContent='Enter admin password.';$('#edErr').hidden=false;$('#fPw').focus();return}
+ $('#edErr').hidden=true;
+ const v={name:$('#fName').value.trim(),desc:$('#fDesc').value.trim(),url};
+ setEdBusy(true);
+ try{
+  if(editing<0)await apiCall({action:'add',app:v});
+  else await apiCall({action:'edit',id:apps[editing].id,app:v,password:pw});
+  $('#ed').close();
+  toast(editing<0?'Added for all users':'Saved for all users');
+ }catch(err){
+  $('#edErr').textContent=err.message||'Could not save to shared list.';$('#edErr').hidden=false;
+  if(editing>=0){$('#fPw').select();$('#fPw').focus()}
+ }finally{setEdBusy(false)}
+});
+$('#fCancel').addEventListener('click',()=>$('#ed').close());
+$('#fDel').addEventListener('click',async()=>{
+ if(editing<0)return;
+ const cur=apps[editing],n=cur.name,pw=$('#fPw').value;
+ if(!pw){$('#edErr').textContent='Enter admin password to remove this app.';$('#edErr').hidden=false;$('#fPw').focus();return}
+ $('#edErr').hidden=true;
+ setEdBusy(true);
+ try{
+  await apiCall({action:'remove',id:cur.id,password:pw});
+  $('#ed').close();toast(n+' removed');
+ }catch(err){
+  $('#edErr').textContent=err.message||'Could not remove app.';$('#edErr').hidden=false;
+  $('#fPw').select();$('#fPw').focus();
+ }finally{setEdBusy(false)}
+});
+$('#addBtn').addEventListener('click',()=>openEditor(-1));
+
+$('#grid').addEventListener('click',async e=>{
+ const t=e.target.closest('[data-open],[data-edit],[data-copy]');if(!t)return;
+ if(t.dataset.open!==undefined){const a=apps[+t.dataset.open];opened[a.id]=Date.now();save();setTimeout(render,300);return}
+ if(t.dataset.edit!==undefined){openEditor(+t.dataset.edit);return}
+ const a=apps[+t.dataset.copy];
+ try{await navigator.clipboard.writeText(a.url);toast('Link copied')}catch(err){toast(a.url)}
+});
+$('#q').addEventListener('input',render);
+document.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]'))return;
+ const inField=/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+ if(e.key==='/'&&!inField){e.preventDefault();$('#q').focus();return}
+ if(e.key==='Escape'&&inField){$('#q').value='';render();$('#q').blur();return}
+ if(!inField&&/^[1-9]$/.test(e.key)){const a=document.querySelector(`[data-open="${+e.key-1}"]`);if(a)a.click()}
+});
+
+let ioMode='exp';
+function openIO(mode){
+ ioMode=mode;const exp=mode==='exp';
+ $('#ioPw').value='';$('#ioPwWrap').hidden=exp;$('#ioErr').hidden=true;
+ $('#ioTitle').textContent=exp?'Backup links':'Restore links';
+ $('#ioHelp').textContent=exp?'Copy this text and keep it (e.g. in WhatsApp to yourself). Paste it into Restore on any other device.':'Paste the backup text you copied earlier, enter the admin password, then press Restore.';
+ $('#ioText').value=exp?JSON.stringify(apps,null,1):'';
+ $('#ioText').readOnly=exp;$('#ioGo').textContent=exp?'Copy':'Restore';
+ $('#io').showModal();
+}
+$('#ioPw').addEventListener('input',()=>{$('#ioErr').hidden=true});
+$('#expBtn').addEventListener('click',()=>openIO('exp'));
+$('#impBtn').addEventListener('click',()=>openIO('imp'));
+$('#ioCancel').addEventListener('click',()=>$('#io').close());
+$('#ioGo').addEventListener('click',async()=>{
+ if(ioMode==='exp'){try{await navigator.clipboard.writeText($('#ioText').value);toast('Backup copied')}catch(e){$('#ioText').select();toast('Select all and copy')}return}
+ const pw=$('#ioPw').value;
+ if(!pw){$('#ioErr').textContent='Enter admin password.';$('#ioErr').hidden=false;$('#ioPw').focus();return}
+ let d;
+ try{
+  d=JSON.parse($('#ioText').value);
+  if(!Array.isArray(d)||!d.every(a=>a&&typeof a.name==='string'))throw 0;
+ }catch(e){$('#ioErr').textContent='That backup text is not valid';$('#ioErr').hidden=false;return}
+ $('#ioGo').disabled=true;$('#ioGo').textContent='Restoring…';
+ try{
+  await apiCall({action:'restore',apps:d,password:pw});
+  $('#io').close();toast('Links restored for all users');
+ }catch(err){
+  $('#ioErr').textContent=err.message||'Could not restore shared list.';$('#ioErr').hidden=false;
+  $('#ioPw').select();$('#ioPw').focus();
+ }finally{$('#ioGo').disabled=false;$('#ioGo').textContent='Restore'}
+});
+$('#rstBtn').addEventListener('click',()=>{
+ $('#pwErr').hidden=true;$('#pwIn').value='';$('#pw').showModal();$('#pwIn').focus();
+});
+$('#pwIn').addEventListener('input',()=>{$('#pwErr').hidden=true});
+$('#pwCancel').addEventListener('click',()=>$('#pw').close());
+$('#pwForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const pw=$('#pwIn').value;
+ if(!pw){$('#pwErr').textContent='Enter admin password.';$('#pwErr').hidden=false;$('#pwIn').focus();return}
+ $('#pwGo').disabled=true;$('#pwGo').textContent='Resetting…';
+ try{
+  await apiCall({action:'reset',password:pw});
+  $('#pw').close();toast('Defaults restored for all users');
+ }catch(err){
+  $('#pwErr').textContent=err.message||'Could not reset shared list.';$('#pwErr').hidden=false;
+  $('#pwIn').select();$('#pwIn').focus();
+ }finally{$('#pwGo').disabled=false;$('#pwGo').textContent='Reset'}
+});
+
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});
+}
+let deferredPrompt=null;
+const instBtn=$('#instBtn');
+const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+if(!isStandalone&&isIos)instBtn.hidden=false;
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();
+ deferredPrompt=e;
+ if(!isStandalone)instBtn.hidden=false;
+});
+instBtn.addEventListener('click',async()=>{
+ if(deferredPrompt){
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  instBtn.hidden=true;
+  return;
+ }
+ if(isIos)toast('Tap Share, then Add to Home Screen');
+});
+window.addEventListener('appinstalled',()=>{
+ deferredPrompt=null;
+ instBtn.hidden=true;
+ toast('BRT Engineering Hub installed');
+});
+
+render();
+syncFromRemote(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncFromRemote()});
+}
+</script>
+</body>
+</html>
