@@ -49,8 +49,6 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:18px 0 6px;text-wrap
 .btn.sm{height:36px;padding:0 12px;font-size:13px}
 main{max-width:1240px;margin:-28px auto 0;padding:0 max(5vw,16px) 48px;position:relative;z-index:2}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-@media(max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.canopy .in{padding-bottom:56px}}
 .bay{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 0 rgba(0,0,0,.02),0 10px 30px -18px rgba(0,30,90,.35);transition:transform .18s ease,box-shadow .18s ease;position:relative}
 .bay:hover{transform:translateY(-2px);box-shadow:0 18px 40px -20px rgba(0,30,90,.45)}
 .top{display:flex;gap:14px;align-items:flex-start}
@@ -61,6 +59,7 @@ main{max-width:1240px;margin:-28px auto 0;padding:0 max(5vw,16px) 48px;position:
 .url{font-size:13px;color:var(--mute);overflow-wrap:anywhere;border-top:1px dashed var(--line);padding-top:10px}
 .url b{color:var(--ok);font-weight:600}.url b.no{color:var(--warn)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.acts .btn{height:44px}
 .open{flex:1 1 auto;height:44px;border-radius:11px;background:var(--navy);color:#fff;font:600 14px Inter;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .open:hover{background:#00267a}
 :root[data-theme=dark] .open,.open{border:1px solid transparent}
@@ -78,6 +77,33 @@ textarea.f{min-height:180px;font-size:13px;font-family:ui-monospace,Menlo,monosp
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#0d1530;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:10}
 .toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .canopy .in{padding:12px 14px 36px}
+ .canopy svg.deco{height:28px}
+ .brand{gap:8px;font-size:12.5px}
+ .brand i{width:24px;height:24px;border-radius:7px;font-size:12px}
+ h1{font-size:clamp(19px,5.2vw,23px);line-height:1.15;margin:6px 0 0}
+ .sub{display:none}
+ .bar{margin-top:10px;gap:7px}
+ .search{flex:1 1 100%}
+ .search input{height:38px;border-radius:10px;padding:0 12px 0 36px;font-size:16px}
+ .search svg{left:11px;top:9px;width:18px;height:18px}
+ .search kbd{display:none}
+ .bar .btn{height:36px;padding:0 12px;font-size:13px;border-radius:9px}
+ main{margin-top:-12px;padding:0 12px 32px}
+ .bay{padding:14px;gap:9px;border-radius:14px}
+ .top{gap:11px}
+ .ico{width:42px;height:42px;border-radius:11px}
+ .ico svg{width:22px;height:22px}
+ .num{top:12px;right:14px;font-size:12px}
+ .bay h2{font-size:16.5px;margin:0 0 2px}
+ .bay p{font-size:13.5px;line-height:1.4}
+ .url{font-size:12px;padding-top:8px}
+ .open,.acts .btn{height:38px;border-radius:9px;font-size:13.5px}
+ .tools{margin-top:18px;gap:8px}
+}
 @media(prefers-reduced-motion:reduce){.bay,.toast{transition:none}.bay:hover{transform:none}}
 </style>
 </head>
@@ -228,8 +254,8 @@ function render(){
    <div class="acts">
     ${has?`<a class="open" href="${esc(a.url)}" target="_blank" rel="noopener" data-open="${i}">Open app <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`
         :`<button class="btn gold" style="flex:1" type="button" data-edit="${i}">Add link</button>`}
-    ${has?`<button class="btn sm" type="button" data-copy="${i}" style="height:44px">Copy link</button>`:''}
-    <button class="btn sm" type="button" data-edit="${i}" style="height:44px" aria-label="Edit ${esc(a.name)}">Edit</button>
+    ${has?`<button class="btn sm" type="button" data-copy="${i}">Copy link</button>`:''}
+    <button class="btn sm" type="button" data-edit="${i}" aria-label="Edit ${esc(a.name)}">Edit</button>
    </div>
    ${opened[a.id]?`<span class="meta">${ago(opened[a.id])}</span>`:''}
   </article>`}).join(''):`<div class="empty">No app matches “${esc(q)}”.</div>`;

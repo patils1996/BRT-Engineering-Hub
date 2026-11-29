@@ -1,4 +1,4 @@
-const CACHE = 'brt-hub-v6';
+const CACHE = 'brt-hub-v7';
 const SHELL = [
   './',
   './index.html',
